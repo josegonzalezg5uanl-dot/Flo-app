@@ -1,0 +1,166 @@
+# 🚀 Productivity Pulse
+
+Aplicación de autoevaluación de productividad basada en segmentos de 4 horas con diseño **Dark Mode Premium**.
+
+## ✨ Características Principales
+
+### 📝 Registro de Bloques de 4 Horas
+- **Selección de Bloque Horario**: 
+  - 🌅 Mañana (08:00-12:00)
+  - 🌤️ Tarde (12:00-16:00)
+  - 🌙 Noche (16:00-20:00)
+
+- **Evaluación de Productividad**: Sistema de calificación con 5 estrellas ⭐
+- **Estado de Enfoque**: Seguimiento de distracciones
+  - ✅ Ninguna
+  - 📱 Redes Sociales
+  - 🔔 Interrupciones
+  - 😴 Fatiga
+
+- **Nivel de Energía**: Indicadores visuales tipo batería 🔋
+  - 🟢 Alta
+  - 🟡 Media
+  - 🔴 Baja
+
+- **Logro Principal**: Campo de texto para registrar tu mayor logro del bloque
+
+### 📊 Dashboard Interactivo
+- Resumen del día actual con promedio de productividad
+- Vista de todos los bloques completados hoy
+- Indicadores de color semafórico (verde/amarillo/rojo)
+- Tarjetas visuales con gradientes y efectos de glow
+
+### 📅 Historial de 7 Días
+- Visualización organizada por días
+- Promedio diario de productividad
+- Acceso rápido a todos los registros
+- Posibilidad de eliminar registros antiguos
+
+### 💡 Insights Inteligentes
+- **Bloque Más Productivo**: Descubre en qué horario eres más productivo
+- **Gráfico de Barras**: Visualización de productividad por bloque horario
+- **Principal Distracción**: Identifica tu distracción más frecuente
+- **Estadísticas Generales**:
+  - Total de bloques registrados
+  - Promedio global de productividad
+  - Bloques de alta productividad (4-5 estrellas)
+
+## 🎨 Diseño Dark Mode Premium
+
+### Paleta de Colores
+- **Fondo Oscuro**: `#1A1A2E` - Base principal
+- **Tarjetas**: `#16213E` - Superficie de tarjetas
+- **Gradiente Principal**: Púrpura (`#6C63FF`) a Azul (`#4A90E2`)
+- **Acentos Vibrantes**: Colores neón para indicadores
+
+### Elementos Visuales
+- ✨ Efectos de glow en iconos activos
+- 🎨 Gradientes suaves en tarjetas y botones
+- 💫 Animaciones fluidas en transiciones
+- 🌈 Chips coloridos para selección de opciones
+- 📊 Gráficos interactivos con fl_chart
+
+## 🛠️ Tecnologías Utilizadas
+
+### Framework & Lenguaje
+- **Flutter 3.35.4**: Framework multiplataforma
+- **Dart 3.9.2**: Lenguaje de programación
+
+### Dependencias Principales
+- `hive 2.2.3` + `hive_flutter 1.1.0`: Base de datos local NoSQL
+- `provider 6.1.5+1`: Gestión de estado
+- `fl_chart 0.69.2`: Gráficos y visualizaciones
+- `intl 0.19.0`: Internacionalización en español
+
+### Arquitectura
+```
+lib/
+├── models/              # Modelos de datos (Hive)
+│   ├── productivity_block.dart
+│   └── productivity_block.g.dart
+├── services/            # Capa de servicios
+│   └── productivity_service.dart
+├── providers/           # Gestión de estado (Provider)
+│   └── productivity_provider.dart
+├── screens/             # Pantallas principales
+│   ├── dashboard_screen.dart
+│   ├── add_block_screen.dart
+│   ├── history_screen.dart
+│   └── insights_screen.dart
+├── widgets/             # Componentes reutilizables
+│   ├── star_rating.dart
+│   ├── energy_battery.dart
+│   ├── distraction_chips.dart
+│   └── productivity_card.dart
+├── theme/               # Temas y estilos
+│   └── app_theme.dart
+└── main.dart            # Punto de entrada
+```
+
+## 🚀 Cómo Usar la Aplicación
+
+### 1️⃣ Registrar un Bloque (⏱️ < 30 segundos)
+1. En el **Dashboard**, presiona el botón flotante **"+ Agregar"**
+2. Selecciona tu **bloque horario** (Mañana/Tarde/Noche)
+3. Califica tu **productividad** con las estrellas (1-5)
+4. Indica tu **estado de enfoque** (distracciones)
+5. Selecciona tu **nivel de energía** (Baja/Media/Alta)
+6. Escribe tu **logro principal** (opcional)
+7. Presiona **"Guardar Bloque"**
+
+### 2️⃣ Ver Dashboard
+- Observa tu **promedio del día** en un círculo grande
+- Revisa todos los **bloques completados hoy**
+- Los colores te indican el nivel: 🟢 Alto | 🟡 Medio | 🔴 Bajo
+
+### 3️⃣ Explorar Historial
+- Ve a la pestaña **"Historial"**
+- Navega por los **últimos 7 días**
+- Cada día muestra su promedio y bloques registrados
+- Puedes eliminar bloques antiguos si lo deseas
+
+### 4️⃣ Analizar Insights
+- Ve a la pestaña **"Insights"**
+- Descubre tu **horario más productivo**
+- Visualiza el **gráfico de barras** de productividad
+- Identifica tu **principal distracción**
+- Revisa tus **estadísticas generales**
+
+## 💾 Almacenamiento de Datos
+
+La aplicación utiliza **Hive** (base de datos NoSQL local) para guardar todos tus registros:
+- ✅ **Persistencia automática**: Los datos se guardan localmente
+- 🔒 **Privacidad total**: Todo se almacena en tu dispositivo
+- ⚡ **Acceso rápido**: Consultas instantáneas sin conexión a internet
+- 📦 **Ligero y eficiente**: Optimizado para rendimiento móvil
+
+## 🎯 Objetivos de la Aplicación
+
+1. **Velocidad**: Registro completo en menos de 30 segundos
+2. **Visualización**: Interfaz clara y fácil de entender
+3. **Insights**: Análisis automático de patrones de productividad
+4. **Minimalismo**: Sin distracciones, enfoque en lo esencial
+5. **Motivación**: Sistema de colores semafóricos para feedback instantáneo
+
+## 📱 Plataformas Soportadas
+
+- ✅ **Android** (APK disponible)
+- ✅ **Web** (Preview en navegador)
+- 🔄 **iOS** (Requiere configuración adicional)
+
+## 🎨 Capturas de Pantalla
+
+La aplicación sigue el estilo **Dark Mode Premium** con:
+- Fondo oscuro profundo
+- Gradientes púrpura-azul
+- Efectos de glow en elementos activos
+- Chips coloridos para opciones
+- Gráficos animados e interactivos
+
+## 📄 Licencia
+
+Este proyecto fue creado como demostración de una aplicación Flutter completa con gestión de estado, almacenamiento local y visualización de datos.
+
+---
+
+**Desarrollado con ❤️ usando Flutter**
