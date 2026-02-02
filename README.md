@@ -1,14 +1,23 @@
 # 🚀 Productivity Pulse
 
-Aplicación de autoevaluación de productividad basada en segmentos de 4 horas con diseño **Dark Mode Premium**.
+Aplicación de autoevaluación de productividad basada en segmentos de 4 horas con diseño **Dark Mode Premium** y **sincronización con Google Sheets**.
 
 ## ✨ Características Principales
 
 ### 📝 Registro de Bloques de 4 Horas
-- **Selección de Bloque Horario**: 
-  - 🌅 Mañana (08:00-12:00)
-  - 🌤️ Tarde (12:00-16:00)
-  - 🌙 Noche (16:00-20:00)
+- **Bloques Configurables**: 
+  - ⚙️ **Personaliza tus bloques de tiempo**
+  - 🕐 **Configura horarios personalizados**
+  - 📝 **Nombra tus bloques**
+  - ➕ **Agrega hasta 10 bloques**
+  - 🗑️ **Elimina bloques no necesarios**
+  - 🔄 **Restaura valores por defecto**
+  - ✅ **Validación automática de solapamientos**
+  
+- **Bloques por Defecto**:
+  - 🌅 Mañana (07:00-11:00)
+  - 🌤️ Tarde (11:00-15:00)
+  - 🌙 Noche (15:00-19:00)
 
 - **Evaluación de Productividad**: Sistema de calificación con 5 estrellas ⭐
 - **Estado de Enfoque**: Seguimiento de distracciones
@@ -29,6 +38,7 @@ Aplicación de autoevaluación de productividad basada en segmentos de 4 horas c
 - Vista de todos los bloques completados hoy
 - Indicadores de color semafórico (verde/amarillo/rojo)
 - Tarjetas visuales con gradientes y efectos de glow
+- **☁️ Indicador de sincronización con Google Sheets**
 
 ### 📅 Historial de 7 Días
 - Visualización organizada por días
@@ -44,6 +54,54 @@ Aplicación de autoevaluación de productividad basada en segmentos de 4 horas c
   - Total de bloques registrados
   - Promedio global de productividad
   - Bloques de alta productividad (4-5 estrellas)
+
+### ☁️ **NUEVA: Integración con Google Sheets**
+- **Backup Automático**: Todos tus datos respaldados en la nube
+- **Sincronización Automática**: Envía bloques automáticamente al guardar
+- **Sincronización Manual**: Sube todos los bloques cuando quieras
+- **Análisis Avanzado**: Usa fórmulas y gráficos de Google Sheets
+- **Exportación**: Descarga tus datos en CSV/Excel
+- **Acceso Multiplataforma**: Consulta tus datos desde cualquier dispositivo
+
+### 📝 **NUEVA: Gestión Completa de Tareas**
+- **Crear Tareas**: Formulario completo con título, descripción, prioridad y tiempo estimado
+- **Matriz de Eisenhower**: Clasifica tareas en Q1 (Urgente), Q2 (Planificar), Q3 (Delegar), Q4 (Eliminar)
+- **Lista de Tareas**: Vista organizada con filtros por prioridad y estado
+- **Toggle Pendientes/Completadas**: Alterna entre tareas activas y finalizadas
+- **Editar Tareas**: Modificación completa de cualquier tarea existente
+- **Marcar como Completada**: Checkbox rápido para completar tareas
+- **Eliminar Tareas**: Eliminación individual con confirmación
+- **Limpieza Masiva**: Eliminar todas las tareas completadas de una vez
+- **Estadísticas**:
+  - Total de tareas creadas
+  - Tareas pendientes
+  - Tareas completadas
+  - Distribución por prioridad (Q1-Q4)
+- **Diseño Premium**: Tarjetas coloridas por prioridad con badges visuales
+- **Almacenamiento Local**: Persistencia con Hive
+
+### ⏱️ **ACTUALIZADO: Cronómetro Personalizable con Matriz de Eisenhower**
+- **Configuración Flexible**: El usuario puede programar la duración exacta del cronómetro
+- **Presets Rápidos**: Botones para 15, 25, 30, 45, 60 y 90 minutos
+- **Slider Personalizado**: Ajuste fino de 1 a 120 minutos (2 horas)
+- **Timer Visual Circular**: Temporizador con progreso visual y colores
+- **Matriz de Eisenhower (Priorización de Tareas)**:
+  - 🔴 **Q1**: Importante y Urgente (Crisis, emergencias)
+  - 🟢 **Q2**: Importante y No Urgente (Planificación, desarrollo)
+  - 🟠 **Q3**: No Importante pero Urgente (Interrupciones, delegables)
+  - 🔵 **Q4**: No Importante ni Urgente (Distracciones, eliminar)
+- **Selección de Prioridad**: Antes de cada sesión, selecciona el cuadrante de tu tarea
+- **Historial Clasificado**: Todas las sesiones guardadas muestran su prioridad asociada
+- **Controles Completos**: Play, Pause, Reset, Guardar
+- **Seguimiento de Sesiones**: Historial de todas las sesiones del día con prioridades
+- **Estadísticas del Día**:
+  - Sesiones completadas
+  - Tiempo total de trabajo
+  - Racha de días consecutivos
+- **Diseño Premium**: Interfaz dark mode con gradientes y efectos
+- **Guardado Manual**: Opción de guardar sesiones incluso cuando no se completan
+
+📖 **[Ver Guía Completa de Google Sheets](GOOGLE_SHEETS_GUIDE.md)**
 
 ## 🎨 Diseño Dark Mode Premium
 
@@ -71,6 +129,8 @@ Aplicación de autoevaluación de productividad basada en segmentos de 4 horas c
 - `provider 6.1.5+1`: Gestión de estado
 - `fl_chart 0.69.2`: Gráficos y visualizaciones
 - `intl 0.19.0`: Internacionalización en español
+- `http 1.5.0`: Cliente HTTP para Google Sheets API
+- `shared_preferences 2.5.3`: Almacenamiento de configuración
 
 ### Arquitectura
 ```
@@ -79,14 +139,16 @@ lib/
 │   ├── productivity_block.dart
 │   └── productivity_block.g.dart
 ├── services/            # Capa de servicios
-│   └── productivity_service.dart
+│   ├── productivity_service.dart
+│   └── google_sheets_service.dart  # ⭐ NUEVO
 ├── providers/           # Gestión de estado (Provider)
 │   └── productivity_provider.dart
 ├── screens/             # Pantallas principales
 │   ├── dashboard_screen.dart
 │   ├── add_block_screen.dart
 │   ├── history_screen.dart
-│   └── insights_screen.dart
+│   ├── insights_screen.dart
+│   └── google_sheets_config_screen.dart  # ⭐ NUEVO
 ├── widgets/             # Componentes reutilizables
 │   ├── star_rating.dart
 │   ├── energy_battery.dart
@@ -125,6 +187,25 @@ lib/
 - Visualiza el **gráfico de barras** de productividad
 - Identifica tu **principal distracción**
 - Revisa tus **estadísticas generales**
+
+### 5️⃣ **NUEVO: Usar Pomodoro Timer** ⏱️
+1. Ve a la pestaña **"Pomodoro"** en la barra inferior
+2. Elige el tipo de sesión (Trabajo, Descanso Corto, Descanso Largo)
+3. Presiona **"Iniciar"** para comenzar el temporizador
+4. El timer cuenta regresivamente mostrando el progreso visual
+5. Puedes **Pausar**, **Resetear** o **Saltar** la sesión
+6. Al completarse, avanza automáticamente al siguiente tipo
+7. Visualiza tus estadísticas del día: sesiones completadas y racha
+
+### 6️⃣ **NUEVO: Configurar Google Sheets** ☁️
+1. En el **Dashboard**, toca el icono de ☁️ (nube) en la esquina superior derecha
+2. Sigue la guía paso a paso para configurar Google Apps Script
+3. Copia el código del script y despliégalo como Web App
+4. Pega la URL generada en la aplicación
+5. Activa **"Sincronización Automática"** (opcional)
+6. ¡Listo! Tus datos ahora se respaldan en Google Sheets
+
+📖 **[Guía Detallada de Configuración](GOOGLE_SHEETS_GUIDE.md)**
 
 ## 💾 Almacenamiento de Datos
 

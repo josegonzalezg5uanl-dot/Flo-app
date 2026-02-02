@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 import '../providers/productivity_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/productivity_card.dart';
+import '../widgets/quick_actions_widget.dart';
+import 'google_sheets_config_screen.dart';
+import 'block_config_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -22,6 +25,40 @@ class DashboardScreen extends StatelessWidget {
             SliverAppBar(
               expandedHeight: 120,
               pinned: true,
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.schedule, color: Colors.white70),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const BlockConfigScreen(),
+                      ),
+                    );
+                  },
+                  tooltip: 'Configurar Bloques',
+                ),
+                IconButton(
+                  icon: Icon(
+                    provider.isSheetsConfigured
+                        ? Icons.cloud_done
+                        : Icons.cloud_off,
+                    color: provider.isSheetsConfigured
+                        ? AppTheme.productivityHigh
+                        : Colors.white70,
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const GoogleSheetsConfigScreen(),
+                      ),
+                    );
+                  },
+                  tooltip: 'Configurar Google Sheets',
+                ),
+              ],
               flexibleSpace: FlexibleSpaceBar(
                 title: const Text(
                   'Dashboard',
@@ -131,6 +168,14 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ),
+
+            // Widget de Acciones Rápidas
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: QuickActionsWidget(),
               ),
             ),
 

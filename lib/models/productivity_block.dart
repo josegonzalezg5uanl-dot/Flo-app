@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+import 'task.dart';
 
 part 'productivity_block.g.dart';
 
@@ -25,6 +26,9 @@ class ProductivityBlock extends HiveObject {
   @HiveField(6)
   final String mainAchievement;
 
+  @HiveField(7)
+  final TaskPriority? quadrant; // Cuadrante Q1, Q2, Q3, Q4
+
   ProductivityBlock({
     required this.id,
     required this.date,
@@ -33,6 +37,7 @@ class ProductivityBlock extends HiveObject {
     required this.focusState,
     required this.energyLevel,
     required this.mainAchievement,
+    this.quadrant,
   });
 
   // Para cálculos
@@ -84,11 +89,11 @@ extension TimeBlockExtension on TimeBlock {
   String get label {
     switch (this) {
       case TimeBlock.morning:
-        return '08:00 - 12:00';
+        return '07:00 - 11:00';
       case TimeBlock.afternoon:
-        return '12:00 - 16:00';
+        return '11:00 - 15:00';
       case TimeBlock.evening:
-        return '16:00 - 20:00';
+        return '15:00 - 19:00';
     }
   }
 

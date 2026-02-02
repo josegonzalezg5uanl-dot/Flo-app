@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import '../models/productivity_block.dart';
 import '../services/productivity_service.dart';
+import '../services/google_sheets_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProductivityProvider extends ChangeNotifier {
   final ProductivityService _service;
+  final GoogleSheetsService _sheetsService = GoogleSheetsService();
   
   List<ProductivityBlock> _allBlocks = [];
   List<ProductivityBlock> _todayBlocks = [];
@@ -11,6 +14,7 @@ class ProductivityProvider extends ChangeNotifier {
   
   bool _isLoading = false;
   String? _error;
+  bool _autoSyncEnabled = false;
 
   ProductivityProvider(this._service);
 
@@ -20,6 +24,10 @@ class ProductivityProvider extends ChangeNotifier {
   List<ProductivityBlock> get last7DaysBlocks => _last7DaysBlocks;
   bool get isLoading => _isLoading;
   String? get error => _error;
+  bool get autoSyncEnabled => _autoSyncEnabled;
+  bool get isSheetsConfigured => _sheetsService.isConfigured();
+  String? get sheetsUrl => _sheetsService.getWebAppUrl();
+  DateTime? get lastSyncTime => _sheetsService.getLastSyncTime();
 
   // Inicializar y cargar datos
   Future<void> init() async {
@@ -28,6 +36,7 @@ class ProductivityProvider extends ChangeNotifier {
 
     try {
       await _service.init();
+      await _loadSheetsConfig();
       await loadData();
       _error = null;
     } catch (e) {
@@ -39,6 +48,62 @@ class ProductivityProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  // Cargar configuración de Google Sheets
+  Future<void> _loadSheetsConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    final url = prefs.getString('sheets_url');
+    _autoSyncEnabled = prefs.getBool('auto_sync') ?? false;
+    
+    if (url != null && url.isNotEmpty) {
+      _sheetsService.setWebAppUrl(url);
+    }
+  }
+
+  // Configurar URL de Google Sheets
+  Future<void> configureSheetsUrl(String? url) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (url == null || url.isEmpty) {
+      await prefs.remove('sheets_url');
+      _sheetsService.setWebAppUrl('');
+    } else {
+      await prefs.setString('sheets_url', url);
+      _sheetsService.setWebAppUrl(url);
+    }
+    notifyListeners();
+  }
+
+  // Sincronizar manualmente
+  Future<void> syncToSheets() async {
+    if (!_sheetsService.isConfigured()) {
+      throw Exception('Google Sheets no está configurado');
+    }
+    
+    try {
+      // Enviar todos los bloques
+      for (var block in _allBlocks) {
+        await _sheetsService.sendBlockToSheets(block);
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Error al sincronizar: $e');
+      }
+      rethrow;
+    }
+  }
+
+  // Habilitar/deshabilitar sincronización automática
+  Future<void> setAutoSync(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('auto_sync', enabled);
+    _autoSyncEnabled = enabled;
+    notifyListeners();
+  }
+
+  // Probar conexión con Google Sheets
+  Future<bool> testSheetsConnection() async {
+    return await _sheetsService.testConnection();
   }
 
   // Cargar todos los datos
@@ -53,6 +118,12 @@ class ProductivityProvider extends ChangeNotifier {
   Future<bool> saveBlock(ProductivityBlock block) async {
     try {
       await _service.saveBlock(block);
+      
+      // Si la sincronización automática está habilitada, enviar a Sheets
+      if (_autoSyncEnabled && _sheetsService.isConfigured()) {
+        await _sheetsService.sendBlockToSheets(block);
+      }
+      
       await loadData();
       _error = null;
       return true;
@@ -64,6 +135,26 @@ class ProductivityProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  // Sincronizar todos los bloques con Google Sheets
+  Future<int> syncAllBlocksToSheets() async {
+    if (!_sheetsService.isConfigured()) {
+      return 0;
+    }
+
+    return await _sheetsService.sendMultipleBlocks(_allBlocks);
+  }
+
+  // Sincronizar solo bloques no sincronizados
+  Future<int> syncUnsyncedBlocks() async {
+    if (!_sheetsService.isConfigured()) {
+      return 0;
+    }
+
+    // Por simplicidad, sincronizamos todos los bloques
+    // En una implementación más avanzada, se podría llevar registro de cuáles ya se sincronizaron
+    return await _sheetsService.sendMultipleBlocks(_allBlocks);
   }
 
   // Eliminar un bloque

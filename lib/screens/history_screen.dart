@@ -1,18 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import '../models/task.dart';
 import '../providers/productivity_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/productivity_card.dart';
 
-class HistoryScreen extends StatelessWidget {
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
+
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> {
+  TaskPriority? _selectedQuadrant;
 
   @override
   Widget build(BuildContext context) {
     return Consumer<ProductivityProvider>(
       builder: (context, provider, child) {
-        final last7DaysBlocks = provider.last7DaysBlocks;
+        var last7DaysBlocks = provider.last7DaysBlocks;
+
+        // Filtrar por cuadrante si está seleccionado
+        if (_selectedQuadrant != null) {
+          last7DaysBlocks = last7DaysBlocks
+              .where((block) => block.quadrant == _selectedQuadrant)
+              .toList();
+        }
 
         // Agrupar bloques por día
         final Map<String, List<dynamic>> blocksByDay = {};
@@ -50,16 +65,22 @@ class HistoryScreen extends StatelessWidget {
               ),
             ),
 
-            // Subtítulo
+            // Subtítulo y filtros
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(
-                  'Últimos 7 días',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Colors.white70,
-                      ),
-                  textAlign: TextAlign.center,
+                child: Column(
+                  children: [
+                    Text(
+                      'Últimos 7 días',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Colors.white70,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildQuadrantFilter(),
+                  ],
                 ),
               ),
             ),
@@ -71,24 +92,28 @@ class HistoryScreen extends StatelessWidget {
                 child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(
-                        Icons.history,
+                    children: [
+                      const Icon(
+                        Icons.filter_list_off,
                         size: 80,
                         color: Colors.white24,
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                       Text(
-                        'No hay registros en los últimos 7 días',
-                        style: TextStyle(
+                        _selectedQuadrant == null
+                            ? 'No hay registros en los últimos 7 días'
+                            : 'No hay bloques ${_selectedQuadrant!.shortLabel}',
+                        style: const TextStyle(
                           color: Colors.white54,
                           fontSize: 16,
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Text(
-                        'Comienza a registrar tus bloques',
-                        style: TextStyle(
+                        _selectedQuadrant == null
+                            ? 'Comienza a registrar tus bloques'
+                            : 'Intenta con otro cuadrante',
+                        style: const TextStyle(
                           color: Colors.white38,
                           fontSize: 14,
                         ),
@@ -104,7 +129,7 @@ class HistoryScreen extends StatelessWidget {
                     final dateKey = sortedDates[index];
                     final blocks = blocksByDay[dateKey]!;
                     final date = blocks[0].date;
-                    final dailyAverage = provider.getDailyAverage(date);
+                    final dailyAverage = _calculateAverage(blocks);
                     final dateFormat = DateFormat('EEEE, dd MMM', 'es_ES');
 
                     return Column(
@@ -146,7 +171,7 @@ class HistoryScreen extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '${blocks.length} bloque(s)',
+                                          '${blocks.length} bloque(s)${_selectedQuadrant != null ? ' · ${_selectedQuadrant!.shortLabel}' : ''}',
                                           style: const TextStyle(
                                             color: Colors.white70,
                                             fontSize: 14,
@@ -224,6 +249,101 @@ class HistoryScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  Widget _buildQuadrantFilter() {
+    return Card(
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: AppTheme.cardGradient,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: const [
+                Icon(Icons.filter_list, color: Colors.white70, size: 20),
+                SizedBox(width: 8),
+                Text(
+                  'Filtrar por Cuadrante',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _buildFilterChip(null, 'Todos', Icons.all_inclusive),
+                _buildFilterChip(TaskPriority.q1, 'Q1', Icons.priority_high),
+                _buildFilterChip(TaskPriority.q2, 'Q2', Icons.trending_up),
+                _buildFilterChip(TaskPriority.q3, 'Q3', Icons.notifications_active),
+                _buildFilterChip(TaskPriority.q4, 'Q4', Icons.low_priority),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(TaskPriority? quadrant, String label, IconData icon) {
+    final isSelected = _selectedQuadrant == quadrant;
+    final color = quadrant != null
+        ? Color(quadrant.colorValue)
+        : AppTheme.primaryPurple;
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedQuadrant = quadrant;
+        });
+      },
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withValues(alpha: 0.3) : AppTheme.surfaceColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? color : Colors.white24,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isSelected ? color : Colors.white70,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.white70,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  double _calculateAverage(List<dynamic> blocks) {
+    if (blocks.isEmpty) return 0.0;
+    final sum = blocks.fold<int>(0, (sum, block) => sum + (block.productivityLevel as int));
+    return sum / blocks.length;
   }
 
   void _showDeleteDialog(

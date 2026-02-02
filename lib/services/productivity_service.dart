@@ -1,5 +1,6 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/productivity_block.dart';
+import '../models/task.dart';
 
 class ProductivityService {
   static const String _boxName = 'productivity_blocks';
@@ -20,6 +21,12 @@ class ProductivityService {
     }
     if (!Hive.isAdapterRegistered(3)) {
       Hive.registerAdapter(EnergyLevelAdapter());
+    }
+    if (!Hive.isAdapterRegistered(6)) {
+      Hive.registerAdapter(TaskAdapter());
+    }
+    if (!Hive.isAdapterRegistered(7)) {
+      Hive.registerAdapter(TaskPriorityAdapter());
     }
     
     _box = await Hive.openBox<ProductivityBlock>(_boxName);

@@ -74,6 +74,8 @@ class AppTheme {
       backgroundColor: primaryPurple,
       foregroundColor: Colors.white,
       elevation: 8,
+      extendedSizeConstraints: const BoxConstraints.tightFor(height: 56),
+      extendedPadding: const EdgeInsets.symmetric(horizontal: 20),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -83,11 +85,23 @@ class AppTheme {
       style: ElevatedButton.styleFrom(
         backgroundColor: primaryPurple,
         foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
+        minimumSize: const Size(120, 52),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        elevation: 4,
+      ),
+    ),
+    
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: primaryPurple,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        minimumSize: const Size(88, 48),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        elevation: 4,
       ),
     ),
     
@@ -126,6 +140,15 @@ class AppTheme {
       unselectedItemColor: Colors.white54,
       elevation: 16,
       type: BottomNavigationBarType.fixed,
+      selectedLabelStyle: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelStyle: const TextStyle(
+        fontSize: 11,
+      ),
+      selectedIconTheme: const IconThemeData(size: 28),
+      unselectedIconTheme: const IconThemeData(size: 24),
     ),
     
     textTheme: TextTheme(

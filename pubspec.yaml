@@ -37,6 +37,7 @@ dependencies:
   # Local Storage
   hive: 2.2.3
   hive_flutter: 1.1.0
+  shared_preferences: 2.5.3
   
   # State Management
   provider: 6.1.5+1
@@ -46,6 +47,10 @@ dependencies:
   
   # Charts
   fl_chart: ^0.69.2
+  
+  # Google Sheets Integration
+  http: 1.5.0
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:

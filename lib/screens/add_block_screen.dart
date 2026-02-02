@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/productivity_block.dart';
+import '../models/task.dart';
 import '../providers/productivity_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/star_rating.dart';
@@ -19,6 +20,7 @@ class _AddBlockScreenState extends State<AddBlockScreen> {
   int _productivityLevel = 3;
   FocusState _focusState = FocusState.none;
   EnergyLevel _energyLevel = EnergyLevel.medium;
+  TaskPriority? _selectedQuadrant; // Cuadrante opcional
   final _achievementController = TextEditingController();
   bool _isSaving = false;
 
@@ -198,6 +200,15 @@ class _AddBlockScreenState extends State<AddBlockScreen> {
 
                   const SizedBox(height: 24),
 
+                  // Cuadrante de Eisenhower (Opcional)
+                  _buildSection(
+                    title: '📊 Cuadrante Eisenhower (Opcional)',
+                    icon: Icons.grid_4x4,
+                    child: _buildQuadrantSelector(),
+                  ),
+
+                  const SizedBox(height: 24),
+
                   // Logro Principal
                   _buildSection(
                     title: '🏆 Logro Principal',
@@ -327,6 +338,7 @@ class _AddBlockScreenState extends State<AddBlockScreen> {
       focusState: _focusState,
       energyLevel: _energyLevel,
       mainAchievement: _achievementController.text.trim(),
+      quadrant: _selectedQuadrant,
     );
 
     final success = await provider.saveBlock(block);
@@ -351,5 +363,104 @@ class _AddBlockScreenState extends State<AddBlockScreen> {
         ),
       );
     }
+  }
+
+  Widget _buildQuadrantSelector() {
+    return Column(
+      children: [
+        Text(
+          'Clasifica este bloque según su importancia y urgencia',
+          style: TextStyle(color: Colors.white70, fontSize: 14),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.5,
+          children: [
+            _buildQuadrantCard(TaskPriority.q1),
+            _buildQuadrantCard(TaskPriority.q2),
+            _buildQuadrantCard(TaskPriority.q3),
+            _buildQuadrantCard(TaskPriority.q4),
+          ],
+        ),
+        if (_selectedQuadrant != null) ...[
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: () {
+              setState(() {
+                _selectedQuadrant = null;
+              });
+            },
+            icon: const Icon(Icons.clear, size: 18),
+            label: const Text('Limpiar selección'),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white70,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildQuadrantCard(TaskPriority priority) {
+    final isSelected = _selectedQuadrant == priority;
+    final color = Color(priority.colorValue);
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedQuadrant = priority;
+        });
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withValues(alpha: 0.3) : AppTheme.surfaceColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? color : Colors.white24,
+            width: isSelected ? 3 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                priority.shortLabel,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              priority.label.split(':')[1].trim(),
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.white70,
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
